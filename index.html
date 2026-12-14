@@ -28,7 +28,36 @@ input,select,textarea{width:100%;border:1px solid #d9cfbd;border-radius:9px;padd
 .available-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.available-grid button{background:#eee7da;color:#403729;padding:8px 11px;font-size:14px}.available-grid button:active{background:var(--gold);color:#fff}.availability-summary{font-size:13px;color:var(--muted);margin-top:8px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 @media print{body.print-one *{visibility:hidden!important}body.print-one .print-target,body.print-one .print-target *{visibility:visible!important}body.print-one .print-target{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:12px!important;border:0!important;box-shadow:none!important}body{background:#fff;color:#000;font-size:11pt}header{background:#fff;color:#000;padding:0 0 12px}header .sub{color:#333}main{max-width:none;margin:0;padding:0}.notice,.tabs,button,.toolbar input,footer,.actions{display:none!important}.panel,.hive{box-shadow:none;border:0;padding:6px;margin:0;break-inside:avoid}.hive-list{display:block}.hive{border-bottom:1px solid #bbb;border-radius:0}.hive-photo,.inspection-photos img{max-height:110px;width:auto}.hidden{display:none!important}body.print-history #history{display:block!important}body.print-bulk #bulkInspection{display:block!important}}
-@media(max-width:700px){.bulk-hives{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.hive-list{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:18px}main{margin-top:14px}.tab{flex:1}}
+/* Android / χρήση στο χωράφι */
+button,.tab,input,select,textarea{touch-action:manipulation}
+button{min-height:48px}
+input,select,textarea{min-height:50px;border-radius:12px}
+textarea{min-height:104px}
+.tabs{position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 2px;background:var(--bg);scrollbar-width:thin}
+.tabs .tab{flex:0 0 auto;white-space:nowrap;min-height:48px}
+.panel{border-radius:18px}
+.stat{min-height:92px}
+.field{gap:7px}
+label{font-size:14px}
+.form-section-title{grid-column:1/-1;margin:8px 0 0;padding:10px 12px;border-left:4px solid var(--gold);border-radius:8px;background:#f3ead8;color:#493b28;font-size:15px;font-weight:750}
+.quick-search{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:13px;background:#fffefa;padding:0 12px}
+.quick-search input{border:0;box-shadow:none;background:transparent;min-width:0}
+.quick-results{display:grid;gap:8px;margin-top:10px}
+.quick-result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fffefa}
+.quick-result .meta{font-size:13px;color:var(--muted)}
+.quick-result button{flex:0 0 auto;padding:9px 13px}
+@media(max-width:700px){
+ .bulk-hives{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat{padding:13px;min-height:86px}.stat b{font-size:25px}
+ .hive-list{grid-template-columns:1fr}.grid{grid-template-columns:1fr;gap:13px}.field.full{grid-column:auto}
+ header{padding:17px 16px}header h1{font-size:23px}
+ main{margin-top:10px;padding:0 12px 32px}
+ .tabs{margin:0 -12px 14px;padding:8px 12px}.tab{padding:11px 14px}
+ .panel{padding:15px;margin-bottom:12px}.actions button{flex:1 1 145px}
+ .hive-top{align-items:center}.quick-result{align-items:flex-start}.quick-result button{min-height:44px}
+}
+@media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.stat span{font-size:12px}.quick-result{flex-wrap:wrap}.quick-result button{width:100%}}
 </style>
 </head>
 <body>
@@ -52,6 +81,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 <div class="stat"><b id="statStrong">0</b><span>Με 8+ πλαίσια</span></div>
 <div class="stat"><b id="statNeeds">0</b><span>Με 4 ή λιγότερα</span></div>
 </div>
+<div class="panel"><h2>Γρήγορη εύρεση κυψέλης</h2><p class="muted">Γράψε αριθμό, γράμμα ή τοποθεσία και ξεκίνα επιθεώρηση απευθείας.</p><div class="quick-search"><span aria-hidden="true">🔎</span><input id="dashboardHiveSearch" type="search" placeholder="π.χ. 25, 1Α ή μελισσοκομείο Α" autocomplete="off" aria-label="Αναζήτηση κυψέλης"></div><div id="dashboardHiveResults" class="quick-results"><div class="empty">Πληκτρολόγησε για να βρεις κυψέλη.</div></div></div>
 <div class="panel"><h2>Επόμενοι έλεγχοι</h2><div id="nextChecks"></div></div>
  <div class="panel"><h2>Πρόσφατες επιθεωρήσεις</h2><div id="recent"></div></div>
 <div class="panel"><h2>Γρήγορη καταχώριση</h2><p class="muted">Πρόσθεσε μια κυψέλη ή ξεκίνα νέα επιθεώρηση.</p><div class="actions"><button class="primary" onclick="showTab('hives')">+ Προσθήκη κυψέλης</button><button class="secondary" onclick="showTab('inspection')">+ Επιθεώρηση</button></div></div>
@@ -95,9 +125,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 <section id="inspection" class="hidden">
 <div class="panel"><h2>Καταχώριση επιθεώρησης</h2>
 <form id="inspectionForm" class="grid">
+<input type="hidden" id="inspectionEditId" value="">
+<div class="form-section-title">1. Κυψέλη και ημερομηνίες</div>
 <div class="field"><label for="inspHive">Κυψέλη *</label><select id="inspHive" required></select><div id="inspHivePhoto" class="photo-preview" style="margin-top:9px"><span class="muted">Επίλεξε κυψέλη για να εμφανιστεί η φωτογραφία της.</span></div></div>
 <div class="field"><label for="inspDate">Ημερομηνία *</label><input id="inspDate" type="date" required></div>
 <div class="field"><label for="inspNextCheck">Επόμενη ημερομηνία επιθεώρησης</label><input id="inspNextCheck" type="date"></div>
+<div class="form-section-title">2. Κατάσταση μελισσιού</div>
 <div class="field"><label for="inspFrames">Πλαίσια με πληθυσμό</label><input id="inspFrames" type="number" min="0" max="30" placeholder="π.χ. 7"></div>
 <div class="field"><label for="inspBrood">Γόνος</label><select id="inspBrood"><option>Δεν ελέγχθηκε</option><option>Αυγά και προνύμφες</option><option>Σφραγισμένος</option><option>Ανοιχτός και σφραγισμένος</option><option>Λίγος</option><option>Δεν υπάρχει</option></select></div>
 <div class="field"><label for="inspQueen">Βασίλισσα</label><select id="inspQueen"><option>Δεν ελέγχθηκε</option><option>Εντοπίστηκε</option><option>Δεν εντοπίστηκε</option><option>Νέα</option><option>Υπάρχουν αυγά</option></select></div>
@@ -105,6 +138,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 <div class="field"><label for="inspHoney">Αποθέματα μελιού</label><select id="inspHoney"><option>Δεν ελέγχθηκαν</option><option>Πολλά</option><option>Επαρκή</option><option>Λίγα</option><option>Καθόλου</option></select></div>
 <div class="field"><label for="inspFeed">Τροφοδότηση</label><select id="inspFeed"><option>Δεν έγινε</option><option>Σιρόπι</option><option>Ζυμάρι</option><option>Σιρόπι και ζυμάρι</option><option>Άλλη τροφοδότηση</option></select></div>
 <div class="field"><label for="inspTemper">Συμπεριφορά</label><select id="inspTemper"><option>Ήρεμη</option><option>Κανονική</option><option>Επιθετική</option><option>Δεν ελέγχθηκε</option></select></div>
+<div class="form-section-title">3. Υγεία, εργασίες και σημειώσεις</div>
 <div class="field"><label for="inspHealth">Υγεία / γενικές παρατηρήσεις</label><input id="inspHealth" placeholder="π.χ. γενική εικόνα"></div>
 <div class="field"><label for="inspDisease">Ασθένεια ή πρόβλημα</label><input id="inspDisease" placeholder="π.χ. ύποπτα σημάδια / κανένα"></div>
 <div class="field"><label for="inspTreatment">Θεραπεία / αγωγή</label><input id="inspTreatment" placeholder="Τι καταγράφηκε ότι έγινε"></div>
@@ -118,8 +152,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 <div class="actions"><button class="secondary" type="button" id="dictationStart">🎙 Υπαγόρευση σημειώσεων</button><button class="secondary" type="button" id="dictationStop" disabled>Διακοπή υπαγόρευσης</button></div>
 <div id="dictationStatus" class="voice-status">Τα λόγια σου θα προστεθούν στις «Γενικές σημειώσεις».</div>
 </div></div>
+<div class="form-section-title">4. Φωτογραφίες και αποθήκευση</div>
 <div class="field full"><label for="inspPhotos">Φωτογραφίες από αυτή την επιθεώρηση</label><input id="inspPhotos" type="file" accept="image/*" capture="environment" multiple><div id="inspPhotoPreview" class="photo-preview"><span class="muted">Προαιρετικά: φωτογράφισε γόνο, πλαίσια, βασίλισσα ή κάτι που παρατήρησες.</span></div><p class="muted">Μπορείς να προσθέσεις περισσότερες από μία φωτογραφίες. Αποθηκεύονται μαζί με τη συγκεκριμένη επιθεώρηση.</p></div>
-<div class="field full"><div class="actions"><button class="primary" type="submit">Αποθήκευση επιθεώρησης</button></div></div>
+<div class="field full"><div class="actions"><button class="primary" type="submit" id="saveInspectionButton">Αποθήκευση επιθεώρησης</button><button class="secondary hidden" type="button" id="cancelInspectionEdit" onclick="cancelInspectionEdit()">Ακύρωση διόρθωσης</button></div></div>
 </form></div>
 </section>
 
@@ -158,7 +193,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 </section>
 
 <section id="backup" class="hidden"><div class="panel"><h2>Αντίγραφο ασφαλείας</h2><p>Εξήγαγε όλα τα δεδομένα σου σε αρχείο JSON. Μπορείς να το φυλάξεις και να το εισαγάγεις ξανά σε αυτή ή σε άλλη συσκευή.</p><div class="actions"><button class="primary" onclick="exportData()">Λήψη αντιγράφου</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer">Εισαγωγή αντιγράφου<input id="importFile" type="file" accept="application/json,.json" hidden></label></div><p class="muted">Σημαντικό: τα δεδομένα αποθηκεύονται τοπικά στη συσκευή και δεν συγχρονίζονται αυτόματα μεταξύ κινητού και υπολογιστή. Για μεταφορά χρησιμοποίησε το αντίγραφο ασφαλείας.</p></div></section>
-<footer>Μελισσοκομείο · Αποθήκευση στη συσκευή · Έκδοση 3.0 · προγραμματισμός ελέγχων</footer>
+<footer>Μελισσοκομείο · Αποθήκευση στη συσκευή · Έκδοση 3.1 · ανανεωμένη εμφάνιση Android</footer>
 </main>
 <script>
 const KEY='beekeeping_log_v1';
@@ -280,9 +315,23 @@ document.getElementById('hiveForm').addEventListener('submit',e=>{
 function editHive(id){const h=db.hives.find(x=>x.id===id);if(!h)return;showTab('hives');document.getElementById('hiveEditId').value=h.id;document.getElementById('hiveNumber').value=h.number;document.getElementById('hiveLocation').value=h.location;document.getElementById('hiveFrames').value=h.frames;document.getElementById('hiveQueen').value=h.queen;document.getElementById('hiveNextCheck').value=h.nextCheckDate||'';document.getElementById('hiveNotes').value=h.notes;pendingHivePhoto=undefined;document.getElementById('hivePhoto').value='';showHivePhotoPreview(h.photo||'');renderAvailableHiveLabels();window.scrollTo({top:0,behavior:'smooth'})}
 function deleteHive(id){if(!confirm('Να διαγραφεί η κυψέλη; Οι επιθεωρήσεις της θα παραμείνουν στο ιστορικό.'))return;db.hives=db.hives.filter(x=>x.id!==id);save()}
 function fillHiveSelect(){const s=document.getElementById('inspHive');const old=s.value;s.innerHTML='<option value="">Επίλεξε κυψέλη</option>'+db.hives.slice().sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).map(h=>`<option value="${h.id}">${esc(h.number)}${h.location?' — '+esc(h.location):''}</option>`).join('');if(db.hives.some(h=>h.id===old))s.value=old;showInspectionHivePhoto()}
+function renderDashboardHiveSearch(){
+ const input=document.getElementById('dashboardHiveSearch'),box=document.getElementById('dashboardHiveResults');
+ if(!input||!box)return;
+ const q=input.value.trim().toLocaleLowerCase('el-GR');
+ if(!q){box.innerHTML='<div class="empty">Πληκτρολόγησε για να βρεις κυψέλη.</div>';return;}
+ const matches=db.hives.filter(h=>(String(h.number)+' '+String(h.location||'')).toLocaleLowerCase('el-GR').includes(q)).sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(0,8);
+ if(!matches.length){box.innerHTML='<div class="empty">Δεν βρέθηκε κυψέλη με αυτά τα στοιχεία.</div>';return;}
+ box.innerHTML=matches.map(h=>`<div class="quick-result"><div><b>Κυψέλη ${esc(h.number)}</b><div class="meta">${esc(h.location||'Χωρίς τοποθεσία')} · ${Number(h.frames||0)} πλαίσια</div></div><button class="primary" type="button" data-quick-hive="${esc(h.id)}">Επιθεώρηση</button></div>`).join('');
+ box.querySelectorAll('[data-quick-hive]').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=btn.dataset.quickHive;showTab('inspection');fillHiveSelect();document.getElementById('inspHive').value=id;showInspectionHivePhoto();document.getElementById('inspDate').value=localDateISO();window.scrollTo({top:0,behavior:'smooth'});
+ }));
+}
+
 function showInspectionHivePhoto(){const box=document.getElementById('inspHivePhoto');if(!box)return;const h=db.hives.find(x=>x.id===document.getElementById('inspHive').value);box.innerHTML=h&&h.photo?`<img src="${h.photo}" alt="Φωτογραφία κυψέλης ${esc(h.number)}"><span class="muted">Φωτογραφία κυψέλης ${esc(h.number)}</span>`:'<span class="muted">Δεν υπάρχει φωτογραφία για αυτή την κυψέλη.</span>'}
 document.getElementById('inspHive').addEventListener('change',showInspectionHivePhoto);
 let pendingInspectionPhotos=[];
+let pendingInspectionEditId='';
 
 let pendingInspectionAudio='';
 let mediaRecorder=null;
@@ -396,11 +445,96 @@ document.getElementById('inspPhotos').addEventListener('change',async e=>{
   catch(err){alert(err.message||'Δεν ήταν δυνατή η επεξεργασία μιας φωτογραφίας.');}
   e.target.value='';
 });
-document.getElementById('inspDate').value=new Date().toISOString().slice(0,10);
-document.getElementById('inspectionForm').addEventListener('submit',e=>{e.preventDefault();const hiveId=document.getElementById('inspHive').value;if(!hiveId){alert('Πρόσθεσε πρώτα μια κυψέλη.');return}const frames=document.getElementById('inspFrames').value;const nextCheckDate=document.getElementById('inspNextCheck').value;const item={id:makeId(),hiveId,date:document.getElementById('inspDate').value,nextCheckDate,frames:frames===''?'':Number(frames),brood:document.getElementById('inspBrood').value,queen:document.getElementById('inspQueen').value,stores:document.getElementById('inspStores').value,temper:document.getElementById('inspTemper').value,health:document.getElementById('inspHealth').value.trim(),honey:document.getElementById('inspHoney').value,feed:document.getElementById('inspFeed').value,disease:document.getElementById('inspDisease').value.trim(),treatment:document.getElementById('inspTreatment').value.trim(),actions:document.getElementById('inspActions').value.trim(),notes:document.getElementById('inspNotes').value.trim(),photos:pendingInspectionPhotos.slice(),audio:pendingInspectionAudio};db.inspections.push(item);const h=db.hives.find(x=>x.id===hiveId);if(h){if(frames!=='')h.frames=Number(frames);if(nextCheckDate)h.nextCheckDate=nextCheckDate;}e.target.reset();pendingInspectionPhotos=[];pendingInspectionAudio='';showInspectionPhotoPreview();showAudioPreview();document.getElementById('inspNotes').dataset.dictationBase='';document.getElementById('inspDate').value=new Date().toISOString().slice(0,10);document.getElementById('inspNextCheck').value='';if(save())showTab('history')});
-function renderBulkHiveList(){const box=document.getElementById('bulkHiveList');if(!box)return;const chosen=new Set(Array.from(box.querySelectorAll('input:checked')).map(x=>x.value));const sorted=db.hives.slice().sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true}));box.innerHTML=sorted.length?sorted.map(h=>`<label><input type="checkbox" value="${h.id}" ${chosen.has(h.id)?'checked':''}> Κυψέλη ${esc(h.number)}</label>`).join(''):'<div class="empty">Πρόσθεσε πρώτα κυψέλες.</div>'}
-function selectBulkHives(on){document.querySelectorAll('#bulkHiveList input[type=checkbox]').forEach(x=>x.checked=on)}
-document.getElementById('bulkDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('inspDate').value=localDateISO();
+
+document.getElementById('inspectionForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const hiveId=document.getElementById('inspHive').value;
+  if(!hiveId){alert('Επίλεξε πρώτα μια κυψέλη.');return;}
+  const frames=document.getElementById('inspFrames').value;
+  const nextCheckDate=document.getElementById('inspNextCheck').value;
+  const item={
+    id:pendingInspectionEditId||makeId(), hiveId,
+    date:document.getElementById('inspDate').value, nextCheckDate,
+    frames:frames===''?'':Number(frames),
+    brood:document.getElementById('inspBrood').value,
+    queen:document.getElementById('inspQueen').value,
+    stores:document.getElementById('inspStores').value,
+    temper:document.getElementById('inspTemper').value,
+    health:document.getElementById('inspHealth').value.trim(),
+    honey:document.getElementById('inspHoney').value,
+    feed:document.getElementById('inspFeed').value,
+    disease:document.getElementById('inspDisease').value.trim(),
+    treatment:document.getElementById('inspTreatment').value.trim(),
+    actions:document.getElementById('inspActions').value.trim(),
+    notes:document.getElementById('inspNotes').value.trim(),
+    photos:pendingInspectionPhotos.slice(), audio:pendingInspectionAudio
+  };
+  const wasEditing=Boolean(pendingInspectionEditId);
+  if(wasEditing){
+    const index=db.inspections.findIndex(x=>x.id===pendingInspectionEditId);
+    if(index<0){alert('Η επιθεώρηση δεν βρέθηκε.');cancelInspectionEdit();return;}
+    db.inspections[index]=item;
+  }else db.inspections.push(item);
+  const h=db.hives.find(x=>x.id===hiveId);
+  if(h){
+    if(frames!=='')h.frames=Number(frames);
+    if(nextCheckDate)h.nextCheckDate=nextCheckDate;
+  }
+  if(save()){
+    resetInspectionForm();
+    showTab('history');
+    alert(wasEditing?'Η διόρθωση αποθηκεύτηκε.':'Η επιθεώρηση αποθηκεύτηκε.');
+  }
+});
+function resetInspectionForm(){
+  document.getElementById('inspectionForm').reset();
+  pendingInspectionPhotos=[];
+  pendingInspectionAudio='';
+  pendingInspectionEditId='';
+  document.getElementById('inspectionEditId').value='';
+  document.getElementById('saveInspectionButton').textContent='Αποθήκευση επιθεώρησης';
+  document.getElementById('cancelInspectionEdit').classList.add('hidden');
+  document.querySelector('#inspection h2').textContent='Καταχώριση επιθεώρησης';
+  showInspectionPhotoPreview();
+  showAudioPreview();
+  document.getElementById('inspNotes').dataset.dictationBase='';
+  document.getElementById('inspDate').value=localDateISO();
+  document.getElementById('inspNextCheck').value='';
+  fillHiveSelect();
+}
+function cancelInspectionEdit(){resetInspectionForm();showTab('history');}
+function editInspection(id){
+  const i=db.inspections.find(x=>x.id===id);
+  if(!i){alert('Δεν βρέθηκε η επιθεώρηση.');return;}
+  pendingInspectionEditId=i.id;
+  document.getElementById('inspectionEditId').value=i.id;
+  showTab('inspection');
+  const values={
+    inspHive:i.hiveId, inspDate:i.date, inspNextCheck:i.nextCheckDate||'',
+    inspFrames:i.frames===''?'':i.frames, inspBrood:i.brood||'Δεν ελέγχθηκε',
+    inspQueen:i.queen||'Δεν ελέγχθηκε', inspStores:i.stores||'Επαρκείς',
+    inspHoney:i.honey||'Δεν ελέγχθηκαν', inspFeed:i.feed||'Δεν έγινε',
+    inspTemper:i.temper||'Δεν ελέγχθηκε', inspHealth:i.health||'',
+    inspDisease:i.disease||'', inspTreatment:i.treatment||'',
+    inspActions:i.actions||'', inspNotes:i.notes||''
+  };
+  Object.entries(values).forEach(([fieldId,value])=>{
+    const field=document.getElementById(fieldId);
+    if(field)field.value=value;
+  });
+  pendingInspectionPhotos=Array.isArray(i.photos)?i.photos.slice():[];
+  pendingInspectionAudio=i.audio||'';
+  showInspectionPhotoPreview();
+  showAudioPreview();
+  document.getElementById('inspNotes').dataset.dictationBase=values.inspNotes;
+  document.getElementById('saveInspectionButton').textContent='Αποθήκευση διορθώσεων';
+  document.getElementById('cancelInspectionEdit').classList.remove('hidden');
+  document.querySelector('#inspection h2').textContent='Διόρθωση επιθεώρησης';
+  showInspectionHivePhoto();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
 document.getElementById('bulkForm').addEventListener('submit',e=>{e.preventDefault();const ids=Array.from(document.querySelectorAll('#bulkHiveList input:checked')).map(x=>x.value);if(!ids.length){alert('Επίλεξε τουλάχιστον μία κυψέλη.');return}if(!confirm('Θα δημιουργηθούν '+ids.length+' επιθεωρήσεις με τα ίδια κοινά στοιχεία. Συνέχεια;'))return;const v=id=>document.getElementById(id).value.trim();const frames=v('bulkFrames');const nextCheckDate=v('bulkNextCheck');ids.forEach(hiveId=>{const item={id:makeId(),hiveId,date:v('bulkDate'),nextCheckDate,frames:frames===''?'':Number(frames),brood:v('bulkBrood'),queen:v('bulkQueen'),stores:v('bulkStores'),temper:v('bulkTemper'),health:v('bulkHealth'),honey:v('bulkHoney'),feed:v('bulkFeed'),disease:v('bulkDisease'),treatment:v('bulkTreatment'),actions:v('bulkActions'),notes:v('bulkNotes'),photos:[]};db.inspections.push(item);const h=db.hives.find(x=>x.id===hiveId);if(h){if(frames!=='')h.frames=Number(frames);if(nextCheckDate)h.nextCheckDate=nextCheckDate;}});if(save()){alert('Καταχωρίστηκαν '+ids.length+' επιθεωρήσεις.');showTab('history')}});
 function printInspection(id){
   document.body.classList.remove('print-history','print-bulk','print-one');
@@ -414,7 +548,7 @@ function printInspection(id){
 function printHistory(){document.body.classList.remove('print-bulk','print-one');document.querySelectorAll('.print-target').forEach(el=>el.classList.remove('print-target'));document.body.classList.add('print-history');window.print();document.body.classList.remove('print-history')}
 window.addEventListener('afterprint',()=>{document.body.classList.remove('print-history','print-bulk','print-one');document.querySelectorAll('.print-target').forEach(el=>el.classList.remove('print-target'));});
 function hiveName(id){return db.hives.find(h=>h.id===id)?.number||'Διαγραμμένη κυψέλη'}
-function inspectionCard(i){const h=db.hives.find(x=>x.id===i.hiveId);return `<article class="hive" data-inspection-id="${esc(i.id)}"><div class="hive-top"><strong>Κυψέλη ${esc(hiveName(i.hiveId))}</strong><span class="pill">${esc(i.date)}</span></div>${h&&h.photo?`<img class="hive-photo" src="${h.photo}" alt="Φωτογραφία κυψέλης ${esc(h.number)}" loading="lazy">`:''}${i.photos&&i.photos.length?`<div class="inspection-photos">${i.photos.map((src,n)=>`<img src="${src}" alt="Φωτογραφία επιθεώρησης ${n+1}" loading="lazy">`).join('')}</div>`:''}${i.audio?`<div class="voice-box"><b>Ηχογράφηση επιθεώρησης</b><audio controls preload="none" src="${i.audio}"></audio></div>`:''}<p class="muted">${i.frames!==''?'Πλαίσια: '+esc(i.frames)+' · ':''}Γόνος: ${esc(i.brood)} · Τροφές: ${esc(i.stores)}</p><p><b>Βασίλισσα:</b> ${esc(i.queen)} · <b>Συμπεριφορά:</b> ${esc(i.temper)}</p>${i.health?'<p><b>Υγεία:</b> '+esc(i.health)+'</p>':''}${i.honey?'<p><b>Μέλι:</b> '+esc(i.honey)+'</p>':''}${i.feed?'<p><b>Τροφοδότηση:</b> '+esc(i.feed)+'</p>':''}${i.disease?'<p><b>Ασθένεια / πρόβλημα:</b> '+esc(i.disease)+'</p>':''}${i.treatment?'<p><b>Θεραπεία / αγωγή:</b> '+esc(i.treatment)+'</p>':''}${i.actions?'<p><b>Εργασίες:</b> '+esc(i.actions)+'</p>':''}${i.notes?'<p>'+esc(i.notes)+'</p>':''}${i.nextCheckDate?'<p><b>Επόμενη επιθεώρηση:</b> '+esc(formatDateGreek(i.nextCheckDate))+'</p>':''}<div class="actions"><button class="secondary" type="button" onclick="printInspection('${i.id}')">Εκτύπωση επιθεώρησης</button><button class="danger" onclick="deleteInspection('${i.id}')">Διαγραφή</button></div></article>`}
+function inspectionCard(i){const h=db.hives.find(x=>x.id===i.hiveId);return `<article class="hive" data-inspection-id="${esc(i.id)}"><div class="hive-top"><strong>Κυψέλη ${esc(hiveName(i.hiveId))}</strong><span class="pill">${esc(i.date)}</span></div>${h&&h.photo?`<img class="hive-photo" src="${h.photo}" alt="Φωτογραφία κυψέλης ${esc(h.number)}" loading="lazy">`:''}${i.photos&&i.photos.length?`<div class="inspection-photos">${i.photos.map((src,n)=>`<img src="${src}" alt="Φωτογραφία επιθεώρησης ${n+1}" loading="lazy">`).join('')}</div>`:''}${i.audio?`<div class="voice-box"><b>Ηχογράφηση επιθεώρησης</b><audio controls preload="none" src="${i.audio}"></audio></div>`:''}<p class="muted">${i.frames!==''?'Πλαίσια: '+esc(i.frames)+' · ':''}Γόνος: ${esc(i.brood)} · Τροφές: ${esc(i.stores)}</p><p><b>Βασίλισσα:</b> ${esc(i.queen)} · <b>Συμπεριφορά:</b> ${esc(i.temper)}</p>${i.health?'<p><b>Υγεία:</b> '+esc(i.health)+'</p>':''}${i.honey?'<p><b>Μέλι:</b> '+esc(i.honey)+'</p>':''}${i.feed?'<p><b>Τροφοδότηση:</b> '+esc(i.feed)+'</p>':''}${i.disease?'<p><b>Ασθένεια / πρόβλημα:</b> '+esc(i.disease)+'</p>':''}${i.treatment?'<p><b>Θεραπεία / αγωγή:</b> '+esc(i.treatment)+'</p>':''}${i.actions?'<p><b>Εργασίες:</b> '+esc(i.actions)+'</p>':''}${i.notes?'<p>'+esc(i.notes)+'</p>':''}${i.nextCheckDate?'<p><b>Επόμενη επιθεώρηση:</b> '+esc(formatDateGreek(i.nextCheckDate))+'</p>':''}<div class="actions"><button class="primary" type="button" onclick="editInspection('${i.id}')">Διόρθωση</button><button class="secondary" type="button" onclick="printInspection('${i.id}')">Εκτύπωση επιθεώρησης</button><button class="danger" type="button" onclick="deleteInspection('${i.id}')">Διαγραφή</button></div></article>`}
 function deleteInspection(id){if(confirm('Να διαγραφεί αυτή η επιθεώρηση;')){db.inspections=db.inspections.filter(i=>i.id!==id);save()}}
 function localDateISOFromDate(d){
   const offset=d.getTimezoneOffset();
@@ -449,7 +583,7 @@ function renderNextChecks(){
   }).join('')}</div>`;
 }
 function render(){document.getElementById('statHives').textContent=db.hives.length;document.getElementById('statInspections').textContent=db.inspections.length;document.getElementById('statStrong').textContent=db.hives.filter(h=>h.frames>=8).length;document.getElementById('statNeeds').textContent=db.hives.filter(h=>h.frames<=4).length;
-renderNextChecks();const sorted=db.inspections.slice().sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('recent').innerHTML=sorted.length?'<div class="hive-list">'+sorted.slice(0,4).map(inspectionCard).join('')+'</div>':'<div class="empty">Δεν υπάρχουν ακόμη επιθεωρήσεις.</div>';
+renderNextChecks();renderDashboardHiveSearch();const sorted=db.inspections.slice().sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('recent').innerHTML=sorted.length?'<div class="hive-list">'+sorted.slice(0,4).map(inspectionCard).join('')+'</div>':'<div class="empty">Δεν υπάρχουν ακόμη επιθεωρήσεις.</div>';
 const q=(document.getElementById('hiveSearch')?.value||'').toLowerCase();const hs=db.hives.filter(h=>(h.number+' '+h.location).toLowerCase().includes(q)).sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true}));document.getElementById('hiveList').innerHTML=hs.length?'<div class="hive-list">'+hs.map(h=>`<article class="hive"><div class="hive-top"><strong>Κυψέλη ${esc(h.number)}</strong><span class="pill">${h.frames} πλαίσια</span></div>${h.photo?`<img class="hive-photo" src="${h.photo}" alt="Φωτογραφία κυψέλης ${esc(h.number)}" loading="lazy">`:''}<p class="muted">${esc(h.location||'Χωρίς τοποθεσία')} · Βασίλισσα: ${esc(h.queen)}</p>${h.nextCheckDate?'<p><b>Επόμενος έλεγχος:</b> '+esc(formatDateGreek(h.nextCheckDate))+'</p>':''}${h.notes?'<p>'+esc(h.notes)+'</p>':''}<div class="actions"><button class="secondary" onclick="editHive('${h.id}')">Επεξεργασία</button><button class="danger" onclick="deleteHive('${h.id}')">Διαγραφή</button></div></article>`).join('')+'</div>':'<div class="empty">Δεν έχεις προσθέσει κυψέλες ακόμη.</div>';
 const hq=(document.getElementById('historySearch')?.value||'').toLowerCase();const hist=sorted.filter(i=>hiveName(i.hiveId).toLowerCase().includes(hq));document.getElementById('historyList').innerHTML=hist.length?'<div class="hive-list">'+hist.map(inspectionCard).join('')+'</div>':'<div class="empty">Δεν βρέθηκαν επιθεωρήσεις.</div>';fillHiveSelect();fillChartHiveSelect();if(!document.getElementById('charts').classList.contains('hidden'))drawHiveChart()}
 
@@ -479,7 +613,7 @@ function drawHiveChart(){
 }
 document.getElementById('chartHive').addEventListener('change',drawHiveChart);
 
-document.getElementById('hiveSearch').addEventListener('input',render);document.getElementById('historySearch').addEventListener('input',render);
+document.getElementById('hiveSearch').addEventListener('input',render);document.getElementById('historySearch').addEventListener('input',render);document.getElementById('dashboardHiveSearch').addEventListener('input',renderDashboardHiveSearch);
 function exportData(){const blob=new Blob([JSON.stringify({...db,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='melissokomeio-antigrafo-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
 document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.hives)||!Array.isArray(x.inspections))throw Error();if(!confirm('Η εισαγωγή θα αντικαταστήσει τα υπάρχοντα δεδομένα. Συνέχεια;'))return;db={hives:x.hives,inspections:x.inspections};save();alert('Η εισαγωγή ολοκληρώθηκε.')}catch(err){alert('Το αρχείο δεν είναι έγκυρο αντίγραφο της εφαρμογής.')}e.target.value=''});
 render();
