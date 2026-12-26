@@ -757,7 +757,7 @@ async function loadWeather(force=false){
  box.textContent='Λήψη πρόγνωσης…';
  const cache=weatherCacheRead(),key=h.id;
  try{
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(h.lat)}&longitude=${encodeURIComponent(h.lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(h.lat)}&longitude=${encodeURIComponent(h.lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset,uv_index_max&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&timezone=auto&forecast_days=7`;
   const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);
   const data=await response.json();data.savedAt=Date.now();cache[key]=data;weatherCacheWrite(cache);renderWeather(data,false);
  }catch(err){
@@ -805,7 +805,7 @@ async function refreshApiaryWeather(){
  if(!a||a.lat==null||a.lon==null){box.innerHTML='<div class="empty">Επίλεξε μελισσοκομείο με αποθηκευμένες συντεταγμένες GPS.</div>';return}
  box.textContent='Λήψη πρόγνωσης από το διαδίκτυο…';const cache=weatherCacheRead(),key='apiary_'+id;
  try{
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(a.lat)}&longitude=${encodeURIComponent(a.lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(a.lat)}&longitude=${encodeURIComponent(a.lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset,uv_index_max&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&timezone=auto&forecast_days=7`;
   const r=await fetch(url,{method:'GET',mode:'cors',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
   const data=await r.json();if(!data.current||!data.daily)throw Error('Μη έγκυρα δεδομένα πρόγνωσης');data.savedAt=Date.now();cache[key]=data;weatherCacheWrite(cache);renderApiaryWeather(data,false);
  }catch(e){if(cache[key])renderApiaryWeather(cache[key],true);else box.innerHTML='<div class="empty">Δεν ήταν δυνατή η λήψη πρόγνωσης. Έλεγξε ότι υπάρχει σύνδεση στο διαδίκτυο. Η πρώτη πρόγνωση απαιτεί internet· μετά αποθηκεύεται για προβολή offline.</div>';}
@@ -989,5 +989,28 @@ async function shareBackup(){
   try{await navigator.share({files:[file],title:'Αντίγραφο μελισσοκομείου'});localStorage.setItem('lastBackup',Date.now());render()}
   catch(e){if(e.name!=='AbortError')alert('Η αποστολή απέτυχε. Χρησιμοποίησε την εξαγωγή αντιγράφου.')}
 }
+</script>
+<script>
+const basicWeather=renderWeather;
+renderWeather=(data,stale=false)=>{
+  basicWeather(data,stale);
+  const H=data.hourly,D=data.daily||{},c=data.current||{};if(!H)return;
+  const n=v=>v??'—',time=s=>s?s.slice(11,16):'—';
+  const day=d=>new Date(d+'T12:00:00').toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'short'});
+  // Γενικός κανόνας: 10:00–16:59, τουλάχιστον 15°C, άνεμος κάτω από 20 km/h, βροχή κάτω από 30%.
+  const good=i=>{const hr=+H.time[i].slice(11,13);return hr>=10&&hr<17&&H.temperature_2m[i]>=15&&H.wind_speed_10m[i]<20&&H.precipitation_probability[i]<30};
+  const days=(D.time||[]).map((d,k)=>{
+    const ids=H.time.map((t,i)=>i).filter(i=>H.time[i].startsWith(d));
+    const ok=ids.filter(good).map(i=>time(H.time[i]));
+    const rows=ids.filter(i=>+H.time[i].slice(11,13)%3===0).map(i=>`<tr><td>${time(H.time[i])}</td><td>${n(H.temperature_2m[i])}°</td><td>${n(H.precipitation_probability[i])}%</td><td>${n(H.wind_speed_10m[i])}</td><td>${n(H.relative_humidity_2m[i])}%</td><td>${weatherCodeText(H.weather_code[i])}</td></tr>`).join('');
+    return `<details class="check-item" style="display:block"${k?'':' open'}><summary><b>${day(d)}</b> · ${n(D.temperature_2m_max?.[k])}° / ${n(D.temperature_2m_min?.[k])}° ${ok.length?'🟢':'🔴'}</summary>
+    <p>${weatherCodeText(D.weather_code?.[k])} · Βροχή ${n(D.precipitation_probability_max?.[k])}% (${n(D.precipitation_sum?.[k])} mm)<br>Άνεμος έως ${n(D.wind_speed_10m_max?.[k])} km/h, ριπές ${n(D.wind_gusts_10m_max?.[k])} km/h<br>Ανατολή ${time(D.sunrise?.[k])} · Δύση ${time(D.sunset?.[k])} · UV ${n(D.uv_index_max?.[k])}<br><b>Ώρες για επιθεώρηση:</b> ${ok.join(', ')||'καμία κατάλληλη'}</p>
+    <div style="overflow-x:auto"><table style="width:100%;font-size:13px;text-align:left"><tr><th>Ώρα</th><th>Θερμ.</th><th>Βροχή</th><th>Άνεμος km/h</th><th>Υγρ.</th><th>Καιρός</th></tr>${rows}</table></div></details>`}).join('');
+  const box=document.getElementById('weatherResult');
+  const old=box.querySelector('.check-list');if(!old)return;
+  old.previousElementSibling.textContent='Αναλυτικά, 7 ημέρες';
+  old.innerHTML=days;
+  old.insertAdjacentHTML('beforebegin',`<p>Ριπές: ${n(c.wind_gusts_10m)} km/h · Υετός τώρα: ${n(c.precipitation)} mm</p><p class="muted">🟢 υπάρχουν ώρες κατάλληλες για επιθεώρηση (10:00–17:00, από 15°C, άνεμος κάτω από 20 km/h, βροχή κάτω από 30%). Ενδεικτικός κανόνας.</p>`);
+};
 </script>
 </body></html>
