@@ -253,7 +253,7 @@ label{font-size:14px}
 </div>
 </section>
 
-<section id="backup" class="hidden"><div class="panel"><h2>Αντίγραφο ασφαλείας</h2><p>Εξήγαγε όλα τα δεδομένα σου σε αρχείο JSON. Μπορείς να το φυλάξεις και να το εισαγάγεις ξανά σε αυτή ή σε άλλη συσκευή.</p><div class="actions"><button class="primary" onclick="exportData()">Λήψη αντιγράφου</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer">Εισαγωγή αντιγράφου<input id="importFile" type="file" accept="application/json,.json" hidden></label></div><p class="muted">Σημαντικό: τα δεδομένα αποθηκεύονται τοπικά στη συσκευή και δεν συγχρονίζονται αυτόματα μεταξύ κινητού και υπολογιστή. Για μεταφορά χρησιμοποίησε το αντίγραφο ασφαλείας.</p></div></section>
+<section id="backup" class="hidden"><div class="panel"><h2>Αντίγραφο ασφαλείας</h2><p>Εξήγαγε όλα τα δεδομένα σου σε αρχείο JSON. Μπορείς να το φυλάξεις και να το εισαγάγεις ξανά σε αυτή ή σε άλλη συσκευή.</p><div class="actions"><button class="primary" type="button" onclick="shareBackup()">📤 Αποστολή αντιγράφου</button> <button class="primary" onclick="exportData()">Λήψη αντιγράφου</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer">Εισαγωγή αντιγράφου<input id="importFile" type="file" accept="application/json,.json,.txt,text/plain" hidden></label></div><p class="muted">Σημαντικό: τα δεδομένα αποθηκεύονται τοπικά στη συσκευή και δεν συγχρονίζονται αυτόματα μεταξύ κινητού και υπολογιστή. Για μεταφορά χρησιμοποίησε το αντίγραφο ασφαλείας.</p></div></section>
 <footer>Μελισσοκομείο · Αποθήκευση στη συσκευή · Έκδοση 3.5.1 · Διόρθωση κουμπιών GPS και Καιρού</footer>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -980,5 +980,14 @@ document.body.inert=true;
  if(db.hives.some(h=>h.id===id)){showTab('inspection');$('inspHive').value=id;showInspectionHivePhoto()}
 })();
 })();
+</script>
+<script>
+// Το .txt επιτρέπεται στην κοινοποίηση αρχείων· το περιεχόμενο είναι το ίδιο JSON.
+async function shareBackup(){
+  const file=new File([JSON.stringify({...db,exportedAt:new Date().toISOString()})],'melissokomeio-antigrafo-'+localDateISO()+'.txt',{type:'text/plain'});
+  if(!navigator.canShare?.({files:[file]})){alert('Η συσκευή δεν υποστηρίζει κοινοποίηση αρχείου. Θα γίνει λήψη του αντιγράφου.');exportData();return}
+  try{await navigator.share({files:[file],title:'Αντίγραφο μελισσοκομείου'});localStorage.setItem('lastBackup',Date.now());render()}
+  catch(e){if(e.name!=='AbortError')alert('Η αποστολή απέτυχε. Χρησιμοποίησε την εξαγωγή αντιγράφου.')}
+}
 </script>
 </body></html>
