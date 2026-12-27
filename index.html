@@ -776,7 +776,7 @@ if(!Array.isArray(db.apiaries))db.apiaries=[];
 function apiaryName(id){const a=db.apiaries.find(x=>x.id===id);return a?a.name:'Χωρίς ανάθεση';}
 function renderApiaries(){
  const list=document.getElementById('apiaryList');if(!list)return;
- list.innerHTML=db.apiaries.length?db.apiaries.map(a=>`<div class="check-item"><div><b>${esc(a.name)}</b><div class="check-meta">${db.hives.filter(h=>h.apiaryId===a.id).length} κυψέλες · ${a.lat!=null&&a.lon!=null?esc(a.lat)+', '+esc(a.lon):'Χωρίς GPS'}${a.notes?' · '+esc(a.notes):''}</div></div><div class="actions"><button class="secondary" type="button" onclick="editApiary('${a.id}')">Επεξεργασία</button><button class="danger" type="button" onclick="deleteApiary('${a.id}')">Διαγραφή</button></div></div>`).join(''):'<div class="empty">Δεν έχεις δημιουργήσει ακόμη μελισσοκομείο.</div>';
+ list.innerHTML=db.apiaries.length?db.apiaries.map(a=>`<div class="check-item"><div>${a.photo?`<img src="${esc(a.photo)}" alt="" style="display:block;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:''}<b>${esc(a.name)}</b><div class="check-meta">${db.hives.filter(h=>h.apiaryId===a.id).length} κυψέλες · ${a.lat!=null&&a.lon!=null?esc(a.lat)+', '+esc(a.lon):'Χωρίς GPS'}${a.notes?' · '+esc(a.notes):''}</div></div><div class="actions"><button class="secondary" type="button" onclick="editApiary('${a.id}')">Επεξεργασία</button><button class="danger" type="button" onclick="deleteApiary('${a.id}')">Διαγραφή</button></div></div>`).join(''):'<div class="empty">Δεν έχεις δημιουργήσει ακόμη μελισσοκομείο.</div>';
  const opts='<option value="">— Χωρίς ανάθεση —</option>'+db.apiaries.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
  const hiveApiary=document.getElementById('hiveApiary');if(hiveApiary){const oldHive=hiveApiary.value;hiveApiary.innerHTML=opts;if([...hiveApiary.options].some(o=>o.value===oldHive))hiveApiary.value=oldHive;}
  ['transferFrom','transferTo'].forEach(id=>{const el=document.getElementById(id),old=el.value;el.innerHTML=opts;if([...el.options].some(o=>o.value===old))el.value=old;});
@@ -790,7 +790,7 @@ function renderApiaries(){
 function editApiary(id){const a=db.apiaries.find(x=>x.id===id);if(!a)return;document.getElementById('apiaryEditId').value=a.id;document.getElementById('apiaryName').value=a.name;document.getElementById('apiaryNotes').value=a.notes||'';document.getElementById('apiaryLat').value=a.lat??'';document.getElementById('apiaryLon').value=a.lon??'';document.getElementById('apiaryName').focus()}
 function deleteApiary(id){const a=db.apiaries.find(x=>x.id===id);if(!a)return;const count=db.hives.filter(h=>h.apiaryId===id).length;if(!confirm(`Να διαγραφεί το «${a.name}»; Οι ${count} κυψέλες του θα μείνουν στην εφαρμογή χωρίς ανάθεση. Το ιστορικό τους δεν διαγράφεται.`))return;db.apiaries=db.apiaries.filter(x=>x.id!==id);db.hives.forEach(h=>{if(h.apiaryId===id)h.apiaryId=''});save();renderApiaries()}
 function resetApiaryForm(){document.getElementById('apiaryForm').reset();document.getElementById('apiaryEditId').value='';document.getElementById('apiaryGpsStatus').textContent='Η θέση αποθηκεύεται μόνο αφού πατήσεις «Αποθήκευση μελισσοκομείου».'}
-document.getElementById('apiaryForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('apiaryEditId').value;const a={id:id||makeId(),name:document.getElementById('apiaryName').value.trim(),notes:document.getElementById('apiaryNotes').value.trim(),lat:document.getElementById('apiaryLat').value===''?null:Number(document.getElementById('apiaryLat').value),lon:document.getElementById('apiaryLon').value===''?null:Number(document.getElementById('apiaryLon').value)};if(!a.name)return;if(db.apiaries.some(x=>x.name.toLocaleLowerCase('el-GR')===a.name.toLocaleLowerCase('el-GR')&&x.id!==id)){alert('Υπάρχει ήδη μελισσοκομείο με αυτό το όνομα.');return}if(id)db.apiaries=db.apiaries.map(x=>x.id===id?a:x);else db.apiaries.push(a);save();resetApiaryForm();renderApiaries()});
+document.getElementById('apiaryForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('apiaryEditId').value;const a={id:id||makeId(),photo:pendingApiaryPhoto,name:document.getElementById('apiaryName').value.trim(),notes:document.getElementById('apiaryNotes').value.trim(),lat:document.getElementById('apiaryLat').value===''?null:Number(document.getElementById('apiaryLat').value),lon:document.getElementById('apiaryLon').value===''?null:Number(document.getElementById('apiaryLon').value)};if(!a.name)return;if(db.apiaries.some(x=>x.name.toLocaleLowerCase('el-GR')===a.name.toLocaleLowerCase('el-GR')&&x.id!==id)){alert('Υπάρχει ήδη μελισσοκομείο με αυτό το όνομα.');return}if(id)db.apiaries=db.apiaries.map(x=>x.id===id?a:x);else db.apiaries.push(a);save();resetApiaryForm();renderApiaries()});
 document.getElementById('resetApiaryForm').addEventListener('click',resetApiaryForm);
 document.getElementById('captureApiaryGPS').addEventListener('click',()=>{const status=document.getElementById('apiaryGpsStatus');requestDeviceGPS(status,pos=>{document.getElementById('apiaryLat').value=pos.coords.latitude.toFixed(6);document.getElementById('apiaryLon').value=pos.coords.longitude.toFixed(6);status.textContent='Η θέση καταχωρίστηκε. Πάτησε «Αποθήκευση μελισσοκομείου» για να φυλαχτεί.';});});
 document.getElementById('clearApiaryGPS').addEventListener('click',()=>{document.getElementById('apiaryLat').value='';document.getElementById('apiaryLon').value='';document.getElementById('apiaryGpsStatus').textContent='Τα πεδία GPS καθαρίστηκαν. Αποθήκευσε για να ενημερωθεί η εγγραφή.'});
@@ -1076,6 +1076,18 @@ $('dashboard').insertAdjacentHTML('beforeend','<div class="panel"><h2>Εκκρε
 function tasks(){$('tasks').innerHTML=recs().filter(r=>r.type==='task'&&!r.done).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>`<p>${r.date<localDateISO()?'⚠ ':''}${esc(formatDateGreek(r.date))}: ${esc(r.text)}</p>`).join('')||'<p class="muted">Καμία.</p>'}
 const rend=render;render=()=>{rend();tasks();draw()};
 labels();render();
+})();
+</script>
+<script>
+var pendingApiaryPhoto='';
+(()=>{
+const $=id=>document.getElementById(id);
+$('apiaryForm').insertAdjacentHTML('afterbegin','<div class="field" style="grid-column:1/-1"><label for="apiaryPhoto">Φωτογραφία μελισσοκομείου</label><input id="apiaryPhoto" type="file" accept="image/*"><img id="apiaryPreview" alt="" class="hidden" style="max-width:100%;max-height:200px;border-radius:10px;margin-top:8px"><button type="button" class="secondary hidden" id="apiaryPhotoRemove">Αφαίρεση φωτογραφίας</button></div>');
+const show=src=>{pendingApiaryPhoto=src;$('apiaryPreview').src=src||'';$('apiaryPreview').classList.toggle('hidden',!src);$('apiaryPhotoRemove').classList.toggle('hidden',!src)};
+$('apiaryPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{show(await resizeHivePhoto(f))}catch(err){alert(err.message)}};
+$('apiaryPhotoRemove').onclick=()=>{$('apiaryPhoto').value='';show('')};
+const edit=editApiary;editApiary=id=>{edit(id);$('apiaryPhoto').value='';show(db.apiaries.find(a=>a.id===id)?.photo||'')};
+const reset=resetApiaryForm;resetApiaryForm=()=>{reset();show('')};
 })();
 </script>
 </body></html>
