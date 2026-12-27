@@ -697,7 +697,7 @@ document.getElementById('chartHive').addEventListener('change',drawHiveChart);
 
 document.getElementById('hiveSearch').addEventListener('input',render);document.getElementById('historySearch').addEventListener('input',render);document.getElementById('dashboardHiveSearch').addEventListener('input',renderDashboardHiveSearch);
 function exportData(){const blob=new Blob([JSON.stringify({...db,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='melissokomeio-antigrafo-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
-document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.hives)||!Array.isArray(x.inspections))throw Error();if(!confirm('Η εισαγωγή θα αντικαταστήσει τα υπάρχοντα δεδομένα. Συνέχεια;'))return;const old=db;db={hives:x.hives,inspections:x.inspections,apiaries:Array.isArray(x.apiaries)?x.apiaries:[]};if(!save()){db=old;render();e.target.value='';return}renderApiaries();alert('Η εισαγωγή ολοκληρώθηκε.')}catch(err){alert('Το αρχείο δεν είναι έγκυρο αντίγραφο της εφαρμογής.')}e.target.value=''});
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.hives)||!Array.isArray(x.inspections))throw Error();if(!confirm('Η εισαγωγή θα αντικαταστήσει τα υπάρχοντα δεδομένα. Συνέχεια;'))return;const old=db;db={hives:x.hives,inspections:x.inspections,apiaries:Array.isArray(x.apiaries)?x.apiaries:[],records:Array.isArray(x.records)?x.records:[]};if(!save()){db=old;render();e.target.value='';return}renderApiaries();alert('Η εισαγωγή ολοκληρώθηκε.')}catch(err){alert('Το αρχείο δεν είναι έγκυρο αντίγραφο της εφαρμογής.')}e.target.value=''});
 
 // GPS μόνο κατόπιν ρητής ενέργειας του χρήστη.
 function requestDeviceGPS(statusEl,onSuccess){
@@ -1012,5 +1012,70 @@ renderWeather=(data,stale=false)=>{
   old.innerHTML=days;
   old.insertAdjacentHTML('beforebegin',`<p>Ριπές: ${n(c.wind_gusts_10m)} km/h · Υετός τώρα: ${n(c.precipitation)} mm</p><p class="muted">🟢 υπάρχουν ώρες κατάλληλες για επιθεώρηση (10:00–17:00, από 15°C, άνεμος κάτω από 20 km/h, βροχή κάτω από 30%). Ενδεικτικός κανόνας.</p>`);
 };
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const recs=()=>db.records||(db.records=[]);
+const fmt=n=>Number(n).toLocaleString('el-GR',{maximumFractionDigits:2});
+
+// Γρήγορη επιθεώρηση: τα κουμπιά συμπληρώνουν τα πεδία της φόρμας
+const quick=[['Βασίλισσα','inspQueen',[['👑 Την είδα','Εντοπίστηκε'],['🥚 Αυγά','Υπάρχουν αυγά'],['❌ Δεν βρέθηκε','Δεν εντοπίστηκε']]],
+['Γόνος','inspBrood',[['✅ Καλός','Ανοιχτός και σφραγισμένος'],['⚠ Λίγος','Λίγος'],['❌ Καθόλου','Δεν υπάρχει']]],
+['Τροφή','inspStores',[['✅ Επαρκής','Επαρκείς'],['⚠ Λίγη','Λίγες'],['🍯 Θέλει τάισμα','Χρειάζεται τροφοδότηση']]],
+['Ασθένειες','inspDisease',[['✅ Καμία ένδειξη','Καμία ένδειξη'],['🔍 Βαρρόα','Ύποπτη βαρρόα'],['⚠ Άλλο ύποπτο','Ύποπτα συμπτώματα']]]];
+$('inspectionForm').insertAdjacentHTML('beforebegin','<div class="panel" id="quick"><h2>⚡ Γρήγορη επιθεώρηση</h2><p class="muted">Διάλεξε κυψέλη, πάτα τα κουμπιά και μετά αποθήκευση.</p></div>');
+quick.forEach(([name,id,opts])=>{const row=document.createElement('div');row.innerHTML=`<p><b>${name}</b></p><div class="actions"></div>`;
+opts.forEach(([label,value])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.style.cssText='min-height:52px;font-size:16px';
+b.onclick=()=>{$(id).value=value;row.querySelectorAll('button').forEach(x=>x.style.outline='');b.style.outline='3px solid #b7791f'};row.lastChild.append(b)});$('quick').append(row)});
+$('inspectionForm').addEventListener('reset',()=>$('quick').querySelectorAll('button').forEach(x=>x.style.outline=''));
+
+// Καρτέλα καταγραφών
+const types={feed:['Τροφοδοσία','Είδος τροφής','Ποσότητα (κιλά ή λίτρα)'],weight:['Βάρος κυψέλης','Σημείωση','Βάρος (κιλά)'],queen:['Βασίλισσα','Σήμανση / αντικατάσταση','Έτος βασίλισσας'],expense:['Έξοδο','Περιγραφή','Ποσό (€)'],income:['Έσοδο','Περιγραφή','Ποσό (€)'],task:['Εργασία','Τι πρέπει να γίνει','']};
+const tab=document.createElement('button');tab.type='button';tab.className='tab';tab.dataset.tab='records';tab.textContent='📒 Καταγραφές';document.querySelector('.tabs').append(tab);
+const sec=document.createElement('section');sec.id='records';sec.className=$('hives').className.replace('active','').trim();
+const field=(id,label,el)=>`<div class="field"><label for="${id}" id="${id}L">${label}</label>${el}</div>`;
+sec.innerHTML='<div class="panel"><h2>Νέα καταγραφή</h2><form id="recForm">'+field('recType','Τύπος',`<select id="recType">${Object.entries(types).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>`)+field('recHive','Κυψέλη','<select id="recHive"></select>')+field('recDate','Ημερομηνία','<input id="recDate" type="date" required>')+field('recText','','<input id="recText">')+field('recAmount','','<input id="recAmount" type="number" step="0.01" min="0">')+'<div class="actions"><button class="primary" type="submit">Αποθήκευση</button></div></form></div><div class="panel"><h2>Εργασίες εποχής</h2><div id="season"></div></div><div class="panel"><h2>Βάρος κυψέλης</h2><select id="weightHive"></select><div id="weightChart"></div></div><div class="panel"><h2>Οικονομικά</h2><div id="money"></div></div><div class="panel"><h2>Ιστορικό καταγραφών</h2><div id="recList"></div></div>';
+$('hives').parentElement.append(sec);
+tab.onclick=()=>{showTab('records');draw()};
+const colors=['Μπλε','Λευκό','Κίτρινο','Κόκκινο','Πράσινο'];
+const season=['Χειμώνας: έλεγχος βάρους και αγωγή για βαρρόα όταν δεν υπάρχει γόνος.','Έλεγχος τροφών, χωρίς άνοιγμα με κρύο.','Πρώτη ανοιξιάτικη επιθεώρηση όταν ζεστάνει.','Χώρος για γόνο και πρόληψη σμηνουργίας.','Έλεγχος σμηνουργίας, τοποθέτηση ορόφων.','Τρύγος και επαρκής αερισμός.','Νερό, σκιά και τρύγος.','Έλεγχος και αγωγή για βαρρόα μετά τον τρύγο.','Ενίσχυση πληθυσμών πριν τον χειμώνα.','Έλεγχος αποθεμάτων και συνενώσεις αδύναμων.','Προστασία από υγρασία, αέρα και ποντίκια.','Χειμερινή αγωγή για βαρρόα όταν δεν υπάρχει γόνος. Μην ανοίγεις με κρύο.'];
+function labels(){const t=$('recType').value,[,text,amount]=types[t];$('recTextL').textContent=text;$('recAmountL').textContent=amount;$('recAmount').closest('.field').classList.toggle('hidden',t==='task');$('recAmount').required=t!=='task';$('recText').required=t==='task';$('recDateL').textContent=t==='task'?'Προθεσμία':'Ημερομηνία'}
+$('recType').onchange=labels;
+function draw(){
+ const hs=db.hives.slice().sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true}));
+ for(const [id,first] of [['recHive','Γενικό (χωρίς κυψέλη)'],['weightHive','Διάλεξε κυψέλη']]){const s=$(id),old=s.value;s.innerHTML=`<option value="">${first}</option>`+hs.map(h=>`<option value="${esc(h.id)}">Κυψέλη ${esc(h.number)}</option>`).join('');s.value=db.hives.some(h=>h.id===old)?old:''}
+ if(!$('recDate').value)$('recDate').value=localDateISO();
+ $('season').innerHTML=`<p>${season[new Date().getMonth()]}</p><p class="muted">Γενικές υποδείξεις. Για αγωγές ακολούθησε την ετικέτα εγκεκριμένου σκευάσματος.</p>`;
+ const row=r=>{const t=types[r.type][0],v=r.amount===''?'':r.type==='queen'?`${esc(r.amount)} (${colors[r.amount%5]})`:fmt(r.amount)+(['expense','income'].includes(r.type)?' €':'');
+  return `<p><b>${esc(formatDateGreek(r.date))}</b> · ${t}${r.hiveId?' · Κυψέλη '+esc(hiveName(r.hiveId)):''}<br>${esc(r.text)} ${v}${r.done?' ✓':''}<br>${r.type==='task'&&!r.done?`<button type="button" class="secondary" data-done="${esc(r.id)}">Έγινε</button> `:''}<button type="button" class="secondary" data-del="${esc(r.id)}">Διαγραφή</button></p>`};
+ $('recList').innerHTML=recs().slice().sort((a,b)=>b.date.localeCompare(a.date)).map(row).join('')||'<p class="muted">Καμία καταγραφή.</p>';
+ const years={};recs().forEach(r=>{if(r.type==='income'||r.type==='expense'){const y=years[r.date.slice(0,4)]||(years[r.date.slice(0,4)]={income:0,expense:0});y[r.type]+=Number(r.amount)}});
+ $('money').innerHTML=Object.keys(years).sort().reverse().map(y=>`<p><b>${esc(y)}</b>: έσοδα ${fmt(years[y].income)} € · έξοδα ${fmt(years[y].expense)} € · υπόλοιπο ${fmt(years[y].income-years[y].expense)} €</p>`).join('')||'<p class="muted">Καμία καταγραφή.</p>';
+ chart();
+}
+function chart(){
+ const w=recs().filter(r=>r.type==='weight'&&r.hiveId===$('weightHive').value).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);
+ if(!w.length){$('weightChart').innerHTML='<p class="muted">Δεν υπάρχουν μετρήσεις.</p>';return}
+ const v=w.map(r=>Number(r.amount)),lo=Math.min(...v),span=Math.max(...v)-lo||1;
+ const pts=v.map((n,i)=>[w.length>1?10+i*300/(w.length-1):160,110-(n-lo)/span*90]);
+ $('weightChart').innerHTML=`<svg viewBox="0 0 320 120" style="width:100%"><polyline fill="none" stroke="#b7791f" stroke-width="3" points="${pts.join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#b7791f"/>`).join('')}</svg><p>${fmt(v[0])} κιλά → <b>${fmt(v.at(-1))} κιλά</b></p>`;
+}
+$('weightHive').onchange=chart;
+$('recForm').onsubmit=e=>{e.preventDefault();const t=$('recType').value,h=$('recHive').value;
+ if(['feed','weight','queen'].includes(t)&&!h){alert('Διάλεξε κυψέλη.');return}
+ recs().push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),type:t,hiveId:h,date:$('recDate').value,text:$('recText').value.trim(),amount:t==='task'?'':Number($('recAmount').value)});
+ if(save()){$('recText').value='';$('recAmount').value='';draw()}};
+$('recList').onclick=e=>{const {done,del}=e.target.dataset;
+ if(done)recs().find(r=>r.id===done).done=true;
+ else if(del&&confirm('Να διαγραφεί η καταγραφή;'))db.records=recs().filter(r=>r.id!==del);
+ else return;
+ save();draw()};
+// Εκκρεμείς εργασίες στην επισκόπηση
+$('dashboard').insertAdjacentHTML('beforeend','<div class="panel"><h2>Εκκρεμείς εργασίες</h2><div id="tasks"></div></div>');
+function tasks(){$('tasks').innerHTML=recs().filter(r=>r.type==='task'&&!r.done).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>`<p>${r.date<localDateISO()?'⚠ ':''}${esc(formatDateGreek(r.date))}: ${esc(r.text)}</p>`).join('')||'<p class="muted">Καμία.</p>'}
+const rend=render;render=()=>{rend();tasks();draw()};
+labels();render();
+})();
 </script>
 </body></html>
