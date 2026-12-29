@@ -1031,7 +1031,7 @@ b.onclick=()=>{$(id).value=value;row.querySelectorAll('button').forEach(x=>x.sty
 $('inspectionForm').addEventListener('reset',()=>$('quick').querySelectorAll('button').forEach(x=>x.style.outline=''));
 
 // Καρτέλα καταγραφών
-const types={feed:['Τροφοδοσία','Είδος τροφής','Ποσότητα (κιλά ή λίτρα)'],weight:['Βάρος κυψέλης','Σημείωση','Βάρος (κιλά)'],queen:['Βασίλισσα','Σήμανση / αντικατάσταση','Έτος βασίλισσας'],expense:['Έξοδο','Περιγραφή','Ποσό (€)'],income:['Έσοδο','Περιγραφή','Ποσό (€)'],task:['Εργασία','Τι πρέπει να γίνει','']};
+const types={feed:['Τροφοδοσία','Είδος τροφής','Ποσότητα (κιλά ή λίτρα)'],weight:['Βάρος κυψέλης','Σημείωση','Βάρος (κιλά)'],queen:['Βασίλισσα','Σήμανση / αντικατάσταση','Έτος βασίλισσας'],expense:['Έξοδο','Περιγραφή','Ποσό (€)'],income:['Έσοδο','Περιγραφή','Ποσό (€)'],task:['Εργασία','Τι πρέπει να γίνει',''],loss:['Απώλεια μελισσιού','Πιθανή αιτία','']};
 const tab=document.createElement('button');tab.type='button';tab.className='tab';tab.dataset.tab='records';tab.textContent='📒 Καταγραφές';document.querySelector('.tabs').append(tab);
 const sec=document.createElement('section');sec.id='records';sec.className=$('hives').className.replace('active','').trim();
 const field=(id,label,el)=>`<div class="field"><label for="${id}" id="${id}L">${label}</label>${el}</div>`;
@@ -1040,7 +1040,7 @@ $('hives').parentElement.append(sec);
 tab.onclick=()=>{showTab('records');draw()};
 const colors=['Μπλε','Λευκό','Κίτρινο','Κόκκινο','Πράσινο'];
 const season=['Χειμώνας: έλεγχος βάρους και αγωγή για βαρρόα όταν δεν υπάρχει γόνος.','Έλεγχος τροφών, χωρίς άνοιγμα με κρύο.','Πρώτη ανοιξιάτικη επιθεώρηση όταν ζεστάνει.','Χώρος για γόνο και πρόληψη σμηνουργίας.','Έλεγχος σμηνουργίας, τοποθέτηση ορόφων.','Τρύγος και επαρκής αερισμός.','Νερό, σκιά και τρύγος.','Έλεγχος και αγωγή για βαρρόα μετά τον τρύγο.','Ενίσχυση πληθυσμών πριν τον χειμώνα.','Έλεγχος αποθεμάτων και συνενώσεις αδύναμων.','Προστασία από υγρασία, αέρα και ποντίκια.','Χειμερινή αγωγή για βαρρόα όταν δεν υπάρχει γόνος. Μην ανοίγεις με κρύο.'];
-function labels(){const t=$('recType').value,[,text,amount]=types[t];$('recTextL').textContent=text;$('recAmountL').textContent=amount;$('recAmount').closest('.field').classList.toggle('hidden',t==='task');$('recAmount').required=t!=='task';$('recText').required=t==='task';$('recDateL').textContent=t==='task'?'Προθεσμία':'Ημερομηνία'}
+function labels(){const t=$('recType').value,[,text,amount]=types[t];$('recTextL').textContent=text;$('recAmountL').textContent=amount;$('recAmount').closest('.field').classList.toggle('hidden',t==='task'||t==='loss');$('recAmount').required=t!=='task'&&t!=='loss';$('recText').required=t==='task';$('recDateL').textContent=t==='task'?'Προθεσμία':'Ημερομηνία'}
 $('recType').onchange=labels;
 function draw(){
  const hs=db.hives.slice().sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true}));
@@ -1063,8 +1063,8 @@ function chart(){
 }
 $('weightHive').onchange=chart;
 $('recForm').onsubmit=e=>{e.preventDefault();const t=$('recType').value,h=$('recHive').value;
- if(['feed','weight','queen'].includes(t)&&!h){alert('Διάλεξε κυψέλη.');return}
- recs().push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),type:t,hiveId:h,date:$('recDate').value,text:$('recText').value.trim(),amount:t==='task'?'':Number($('recAmount').value)});
+ if(['feed','weight','queen','loss'].includes(t)&&!h){alert('Διάλεξε κυψέλη.');return}
+ recs().push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),type:t,hiveId:h,date:$('recDate').value,text:$('recText').value.trim(),amount:t==='task'||t==='loss'?'':Number($('recAmount').value)});
  if(save()){$('recText').value='';$('recAmount').value='';draw()}};
 $('recList').onclick=e=>{const {done,del}=e.target.dataset;
  if(done)recs().find(r=>r.id===done).done=true;
@@ -1098,6 +1098,75 @@ field.style.gridColumn=quick.style.gridColumn='1/-1';
 document.getElementById('inspHive').style.cssText='font-size:22px;font-weight:700';
 form.prepend(field,quick);
 document.head.insertAdjacentHTML("beforeend","<style>#inspHivePhoto{flex-direction:column;align-items:stretch}#inspHivePhoto img{width:100%;height:auto;max-width:100%;max-height:260px;object-fit:cover}</style>");
+})();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),recs=()=>db.records||[];
+const sorted=()=>db.hives.slice().sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true}));
+const insp=id=>db.inspections.filter(i=>i.hiveId===id).sort((a,b)=>b.date.localeCompare(a.date));
+const lost=id=>recs().some(r=>r.type==='loss'&&r.hiveId===id);
+const last=(list,key,skip)=>list.find(i=>i[key]&&!String(i[key]).startsWith(skip))?.[key]||'';
+function problems(h){
+ const l=insp(h.id),out=[],s=last(l,'stores','Δεν ελέγχθηκ'),q=last(l,'queen','Δεν ελέγχθηκ'),d=(l[0]?.disease||'').trim();
+ if(s==='Λίγες'||s==='Χρειάζεται τροφοδότηση')out.push('🍯 Θέλει τροφή');
+ if(q==='Δεν εντοπίστηκε')out.push('👑 Δεν βρέθηκε βασίλισσα');
+ if(d&&!/^(καμία|καμια|όχι|οχι|-)/i.test(d))out.push('⚠ '+d);
+ return out;
+}
+const section=id=>{const s=document.createElement('section');s.id=id;s.className='hidden';$('hives').parentElement.append(s);return s};
+section('card');section('report').innerHTML='<div class="panel"><h2>Αναφορά χρονιάς</h2><select id="repYear"></select><div id="repBody"></div><button type="button" class="primary" id="repPrint">Εκτύπωση / PDF</button></div>';
+
+function openCard(id){
+ const h=db.hives.find(x=>x.id===id);if(!h)return;
+ const l=insp(id),i=l[0],r=recs().filter(x=>x.hiveId===id).sort((a,b)=>b.date.localeCompare(a.date));
+ const q=r.find(x=>x.type==='queen'),w=r.find(x=>x.type==='weight'),kg=l.reduce((s,x)=>s+Number(x.honeyKg||0),0);
+ const line=(a,b)=>`<p><b>${a}:</b> ${b}</p>`,date=d=>esc(formatDateGreek(d));
+ $('card').innerHTML=`<div class="panel"><h2>Κυψέλη ${esc(h.number)}${lost(id)?' (χαμένη)':''}</h2>${h.photo?`<img src="${esc(h.photo)}" alt="" style="width:100%;border-radius:10px">`:''}
+ <p>${problems(h).map(esc).join('<br>')||'✅ Χωρίς καταγεγραμμένα προβλήματα'}</p>
+ ${line('Πλαίσια',esc(h.frames??'—'))}${line('Τελευταία επιθεώρηση',i?date(i.date):'—')}${line('Επόμενος έλεγχος',h.nextCheckDate?date(h.nextCheckDate):'—')}
+ ${line('Βασίλισσα',q?esc(q.amount+' '+q.text):esc(h.queen||'—'))}${line('Βάρος',w?esc(w.amount)+' κιλά ('+date(w.date)+')':'—')}${line('Μέλι συνολικά',kg.toLocaleString('el-GR')+' κιλά')}
+ <h3>Τροφοδοσίες</h3>${r.filter(x=>x.type==='feed').slice(0,5).map(x=>`<p>${date(x.date)}: ${esc(x.text)} ${esc(x.amount)}</p>`).join('')||'<p class="muted">Καμία στις καταγραφές.</p>'}
+ <div class="actions"><button type="button" class="primary" id="cardInspect">Νέα επιθεώρηση</button></div></div>`;
+ $('cardInspect').onclick=()=>{showTab('inspection');$('inspHive').value=id;showInspectionHivePhoto()};
+ showTab('card');scrollTo(0,0);
+}
+
+// Αρχική: μεγάλα κουμπιά και προβλήματα
+$('dashboard').insertAdjacentHTML('afterbegin','<div class="panel"><div class="actions" id="homeButtons"></div></div><div class="panel"><h2>Κυψέλες που θέλουν προσοχή</h2><div id="problems"></div></div><div class="panel"><label for="cardPick">Καρτέλα κυψέλης</label><select id="cardPick"></select></div>');
+for(const [label,tab] of [['📝 Επιθεώρηση','inspection'],['🐝 Κυψέλες','hives'],['📒 Καταγραφές','records'],['📊 Αναφορά χρονιάς','report']]){
+ const b=document.createElement('button');b.type='button';b.className='primary';b.textContent=label;b.style.cssText='min-height:64px;font-size:17px';
+ b.onclick=()=>tab==='records'?document.querySelector('.tab[data-tab=records]').click():(showTab(tab),tab==='report'&&report());$('homeButtons').append(b);
+}
+$('cardPick').onchange=e=>openCard(e.target.value);
+$('problems').onclick=e=>{const id=e.target.closest('[data-card]')?.dataset.card;if(id)openCard(id)};
+function home(){
+ $('cardPick').innerHTML='<option value="">Διάλεξε κυψέλη</option>'+sorted().map(h=>`<option value="${esc(h.id)}">Κυψέλη ${esc(h.number)}</option>`).join('');
+ $('problems').innerHTML=sorted().filter(h=>!lost(h.id)).map(h=>[h,problems(h)]).filter(x=>x[1].length).map(([h,p])=>`<p><button type="button" class="secondary" data-card="${esc(h.id)}">Κυψέλη ${esc(h.number)}: ${p.map(esc).join(' · ')}</button></p>`).join('')||'<p class="muted">Καμία με βάση τις επιθεωρήσεις.</p>';
+}
+function report(){
+ const s=$('repYear'),now=localDateISO().slice(0,4),years=[...new Set([now,...db.inspections.map(i=>i.date.slice(0,4)),...recs().map(r=>r.date.slice(0,4))])].sort().reverse(),y=years.includes(s.value)?s.value:now;
+ s.innerHTML=years.map(v=>`<option>${esc(v)}</option>`).join('');s.value=y;
+ const ins=db.inspections.filter(i=>i.date.startsWith(y)),r=recs().filter(x=>x.date.startsWith(y)),sum=a=>a.reduce((t,n)=>t+Number(n||0),0),f=n=>n.toLocaleString('el-GR',{maximumFractionDigits:2});
+ const inc=sum(r.filter(x=>x.type==='income').map(x=>x.amount)),exp=sum(r.filter(x=>x.type==='expense').map(x=>x.amount));
+ $('repBody').innerHTML=[['Κυψέλες στην εφαρμογή σήμερα',db.hives.length],['Επιθεωρήσεις',ins.length],['Μέλι (κιλά)',f(sum(ins.map(i=>i.honeyKg)))],['Τροφοδοσίες στις καταγραφές',r.filter(x=>x.type==='feed').length],['Απώλειες',r.filter(x=>x.type==='loss').length],['Έσοδα (€)',f(inc)],['Έξοδα (€)',f(exp)],['Υπόλοιπο (€)',f(inc-exp)]].map(([a,b])=>`<p><b>${a}:</b> ${b}</p>`).join('');
+}
+$('repYear').onchange=report;
+$('repPrint').onclick=()=>{$('report').firstChild.classList.add('print-target');document.body.classList.add('print-one');window.print()};
+addEventListener('afterprint',()=>{document.body.classList.remove('print-one');document.querySelectorAll('.print-target').forEach(e=>e.classList.remove('print-target'))});
+
+// Κουμπί καρτέλας σε κάθε κυψέλη
+const addButtons=()=>document.querySelectorAll('#hiveList [data-hive]').forEach(a=>{if(a.querySelector('.cardbtn'))return;const b=document.createElement('button');b.type='button';b.className='secondary cardbtn';b.textContent='📋 Καρτέλα';b.onclick=()=>openCard(a.dataset.hive);a.append(b)});
+new MutationObserver(addButtons).observe($('hiveList'),{childList:true,subtree:true});
+
+// Απλό μενού
+const tabs=document.querySelector('.tabs'),main=['dashboard','hives','inspection','records'];
+const extra=[...tabs.querySelectorAll('.tab')].filter(t=>!main.includes(t.dataset.tab));
+const more=document.createElement('button');more.type='button';more.className='tab';more.textContent='⋯ Περισσότερα';
+let open=false;const toggle=()=>{extra.forEach(t=>t.classList.toggle('hidden',!open));more.textContent=open?'✕ Λιγότερα':'⋯ Περισσότερα'};
+more.onclick=()=>{open=!open;toggle()};tabs.append(more);toggle();
+
+const rend=render;render=()=>{rend();home();addButtons()};render();
 })();
 </script>
 </body></html>
